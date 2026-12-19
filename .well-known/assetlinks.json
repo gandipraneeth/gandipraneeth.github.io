@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.gandipraneeth.breathgarden",
+      "sha256_cert_fingerprints": [
+        "2E:A7:DC:14:2C:F1:9E:61:66:92:3F:7D:99:60:1B:FE:C5:98:9D:BF:08:16:6A:8C:E2:4D:E6:2C:89:D0:43:E1"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.gandipraneeth.spendstory",
+      "sha256_cert_fingerprints": [
+        "00:EE:22:E2:59:BD:2A:AF:D7:69:64:82:4C:1F:F1:22:E6:FD:7A:B4:2C:58:A5:E1:FA:F6:9E:D1:9E:3A:0A:18"
+      ]
+    }
+  }
+]
