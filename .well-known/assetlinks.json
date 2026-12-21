@@ -20,7 +20,8 @@
       "namespace": "android_app",
       "package_name": "io.github.gandipraneeth.spendstory",
       "sha256_cert_fingerprints": [
-        "00:EE:22:E2:59:BD:2A:AF:D7:69:64:82:4C:1F:F1:22:E6:FD:7A:B4:2C:58:A5:E1:FA:F6:9E:D1:9E:3A:0A:18"
+        "00:EE:22:E2:59:BD:2A:AF:D7:69:64:82:4C:1F:F1:22:E6:FD:7A:B4:2C:58:A5:E1:FA:F6:9E:D1:9E:3A:0A:18",
+        "02:E0:30:04:C5:EA:A2:B2:E7:3B:AC:42:83:90:97:93:49:88:F5:2F:EB:BA:BF:C0:9E:EF:10:AE:88:4A:86:FC"
       ]
     }
   }
