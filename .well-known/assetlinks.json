@@ -33,7 +33,8 @@
       "namespace": "android_app",
       "package_name": "io.github.gandipraneeth.voidspace",
       "sha256_cert_fingerprints": [
-        "B4:4C:4A:BC:30:8F:EB:EA:03:52:44:11:5D:28:D3:A9:A3:85:7C:DF:58:F3:2F:91:1F:D9:95:CF:DE:0D:F2:95"
+        "B4:4C:4A:BC:30:8F:EB:EA:03:52:44:11:5D:28:D3:A9:A3:85:7C:DF:58:F3:2F:91:1F:D9:95:CF:DE:0D:F2:95",
+        "64:93:77:5F:2C:D4:3A:19:D6:0B:28:1A:CA:FC:2A:2C:05:B9:5C:DB:78:F1:86:10:85:2F:F7:AE:F7:70:C7:A5"
       ]
     }
   }
