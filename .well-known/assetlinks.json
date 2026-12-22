@@ -24,5 +24,17 @@
         "02:E0:30:04:C5:EA:A2:B2:E7:3B:AC:42:83:90:97:93:49:88:F5:2F:EB:BA:BF:C0:9E:EF:10:AE:88:4A:86:FC"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.gandipraneeth.voidspace",
+      "sha256_cert_fingerprints": [
+        "B4:4C:4A:BC:30:8F:EB:EA:03:52:44:11:5D:28:D3:A9:A3:85:7C:DF:58:F3:2F:91:1F:D9:95:CF:DE:0D:F2:95"
+      ]
+    }
   }
 ]
