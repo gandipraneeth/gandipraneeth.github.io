@@ -33,6 +33,10 @@ main{flex:1;position:relative;overflow:hidden}
 .cardbody h2{font-family:var(--serif);font-size:clamp(28px,7.6vw,35px);line-height:1.12;margin:0 0 8px;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .people{font-weight:700;font-size:15px;color:#ffe3d6;margin-bottom:8px}
 .teaser{font-size:16.5px;line-height:1.45;color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.waychips{display:flex;gap:10px;margin-top:14px}
+.waychip{flex:1;min-height:52px;border-radius:16px;font-weight:800;font-size:15px;color:#fff;background:rgba(23,63,58,.72);border:1.5px solid rgba(255,255,255,.65);backdrop-filter:blur(6px);padding:10px 8px}
+.waychip.right{background:rgba(217,79,38,.88);border-color:rgba(255,255,255,.8)}
+.waychip small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
 .tapmore{margin-top:10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd9c9}
 .stamp{position:absolute;top:74px;z-index:4;border:4px solid;border-radius:14px;padding:8px 14px;font-weight:900;letter-spacing:.06em;font-size:19px;text-transform:uppercase;opacity:0;pointer-events:none;max-width:62%}
 .stamp.left{left:16px;transform:rotate(-13deg);color:#fff;border-color:#fff;background:rgba(23,63,58,.35)}
@@ -182,7 +186,7 @@ body.reducemotion *,body.reducemotion *::before,body.reducemotion *::after{anima
       <div class="act way"><button id="rightBtn" aria-label="Right way">→</button><small id="rightLabel">Right way</small></div>
       <div class="act"><button id="shuffleBtn" aria-label="Shuffle">⚡</button><small>Shuffle</small></div>
     </div>
-    <div id="swipeHint">Swipe <b>left</b> to skip this story — no verse. Swipe <b>right</b> for the right way's verse. Buttons below choose either way. Tap card for the full story.<br><button id="passBtn" style="margin-top:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--river);font-weight:700;background:var(--card)">Pass this card ↑</button></div>
+    <div id="swipeHint">Swipe <b>left</b> to skip this story — no verse. Swipe <b>right</b> for the right way's verse. Or tap a way on the card itself. Tap card centre for the full story.<br><button id="passBtn" style="margin-top:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--river);font-weight:700;background:var(--card)">Pass this card ↑</button></div>
     <div id="coach" role="status"><b>Your first card</b><p>Swipe left to skip a story you don't want. Swipe right to take the right way. Or tap either way button below. Nothing is wrong here.</p><div class="arrows">← →</div></div>
    </div>
   </section>
@@ -290,7 +294,8 @@ function cardHTML(s,i,depth){
      <div class="people">${esc(s[3].join(' · '))}</div>
      <h2>${esc(s[2])}</h2>
      <p class="teaser">${esc(s[4])}</p>
-     <div class="tapmore">Tap for full story ↑</div>
+     <div class="waychips"><button class="waychip left" data-way="b" aria-label="Choose ${esc(b[0])} way"><small>← Left way</small>${esc(b[0])}</button><button class="waychip right" data-way="a" aria-label="Choose ${esc(a[0])} way"><small>Right way →</small>${esc(a[0])}</button></div>
+   <div class="tapmore">Tap card for full story ↑ · Swipe left to skip</div>
    </div></article>`;
 }
 function renderStack(){
@@ -360,6 +365,8 @@ function choose(dir){
   const top=[...document.querySelectorAll('#stack .card')].pop();
   if(top)fly(top,dir);
 }
+$('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(!chip)return;e.stopPropagation();choose(chip.dataset.way==='a'?1:-1)});
+$('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip'))e.stopPropagation()},true);
 $('#rightBtn').onclick=()=>choose(1);
 $('#passBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top)};
 $('#leftBtn').onclick=()=>choose(-1);
