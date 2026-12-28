@@ -423,7 +423,7 @@ function openVerse(s,way,countIt=true){
    <div class="source">Mahabharata · ${esc(w[6])}</div>
    <div class="wayseg" role="tablist" aria-label="Two ways"><button id="wayB" class="${way==='b'?'on':''}">← ${esc(s[6][0])}</button><button id="wayA" class="${way==='a'?'on':''}">${esc(s[5][0])} →</button></div>
    <label class="who" for="noteBox">Your reflection</label>
-   <textarea class="notebox" id="noteBox" placeholder="One line for future you\u2026">${esc(notes[s[0]]||'')}</textarea>
+   <textarea class="notebox" id="noteBox" placeholder="One line for future you… It saves in Kept.">${esc(notes[s[0]]||'')}</textarea>
    <div class="sheetbtns">
      <button id="keepVerseBtn">${saved.has(s[0])?'Kept ★':'Keep verse'}</button>
      <button id="nextBtn">Next card →</button>
@@ -434,7 +434,8 @@ function openVerse(s,way,countIt=true){
   $('#shareVerseBtn').onclick=()=>shareStory(s);
   $('#wayA').onclick=()=>openVerse(s,'a',false);
   $('#wayB').onclick=()=>openVerse(s,'b',false);
-  $('#noteBox').addEventListener('input',e=>{notes[s[0]]=e.target.value;store.set('notes',notes)});
+  $('#noteBox').addEventListener('input',e=>{notes[s[0]]=e.target.value;store.set('notes',notes);
+   if(e.target.value.trim()&&!saved.has(s[0])){saved.add(s[0]);store.set('saved',[...saved]);const kb=$('#keepVerseBtn');if(kb)kb.textContent='Kept ★';renderKept()}});
 }
 /* moments */
 const FEELINGS=['Love','Happy','Sad','Angry','Brave','Afraid','Jealous','Wonder','Peace'];
