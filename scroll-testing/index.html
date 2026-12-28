@@ -300,7 +300,7 @@ function cardHTML(s,i,depth){
 }
 function renderStack(){
   const stack=$('#stack');
-  if(pos>=deck.length){deal(DATA,'Shuffle');toast('Fresh deck shuffled. The river continues.');return}
+  if(pos>=deck.length){deal(DATA,'Shuffle');;return}
   let html='';
   for(let d=Math.min(2,deck.length-pos-1);d>=0;d--)html+=cardHTML(deck[pos+d],pos+d,d);
   stack.innerHTML=html;
@@ -357,13 +357,13 @@ function choose(dir){
 $('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(chip){e.stopPropagation();choose(chip.dataset.way==='a'?1:-1);return}if(e.target.closest('.readbtn')){e.stopPropagation();openStory(deck[pos])}});
 $('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip,.readbtn'))e.stopPropagation()},true);
 $('#rightBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top,-1)};
-$('#leftBtn').onclick=()=>{if(history.length){pos=history.pop();renderStack();toast('Previous card.')}else{deal(DATA,'Shuffle');toast('Shuffled. A fresh card.')}};
+$('#leftBtn').onclick=()=>{if(history.length){pos=history.pop();renderStack();toast('Previous card.')}else{deal(DATA,'Shuffle')}};
 $('#passBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top)};
 $('#rewindBtn').onclick=()=>{
   if(pos===0)return toast('Already at the first card.');
   history=[];pos=0;renderStack();toast('Back to the first card.');
 };
-$('#shuffleBtn').onclick=()=>{deal(DATA,'Shuffle');toast('Fresh deck shuffled.')};
+$('#shuffleBtn').onclick=()=>{deal(DATA,'Shuffle');};
 $('#filterPill').onclick=()=>showView('moments');
 $('#keepBtn').onclick=()=>{if(deck[pos])toggleSave(deck[pos][0])};
 function toggleSave(id){
