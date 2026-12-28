@@ -22,6 +22,7 @@ main{flex:1;position:relative;overflow:hidden}
 /* DECK */
 #deckWrap{height:100%;display:flex;flex-direction:column;padding:6px 16px 0}
 #stack{position:relative;flex:1;min-height:0}
+#stack .card{transition:transform .3s cubic-bezier(.2,.8,.25,1)}
 .card{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:var(--river);box-shadow:0 22px 50px rgba(23,63,58,.35);touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform:scale(1.08)}
 .card .scrim{position:absolute;inset:0;background:linear-gradient(rgba(10,32,29,.18) 0%,transparent 26%,rgba(10,32,29,.62) 52%,rgba(10,32,29,.94) 100%)}
@@ -126,6 +127,9 @@ body.evening input,body.evening .notebox{background:#1a3a35;color:#f0e8d5}
 body.evening .tile span{color:#f0e8d5}
 body.evening #passBtn{color:#f0e8d5;border-color:#7fa398;background:#1a3a35}
 body.largetext .teaser{font-size:19px}body.largetext .meaning{font-size:21px}body.largetext .fullstory{font-size:20px}
+body.largetext .cardbody h2{font-size:clamp(32px,8.6vw,40px)}body.largetext .sanskrit{font-size:25px}
+body.largetext .reading{font-size:18px}body.largetext .waychip{font-size:17px;min-height:58px}
+body.largetext .readbtn{font-size:16.5px}body.largetext #sheet h3{font-size:30px}
 .ringwrap{display:flex;gap:22px;align-items:center;margin:24px 0 8px}
 .ring{width:132px;height:132px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(var(--verm) calc(var(--p,0)*1%),#ddd2ba 0)}
 .ring::after{content:'';position:absolute;top:-4px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--verm);border:3px solid var(--ivory);box-shadow:0 3px 8px rgba(23,63,58,.3)}
@@ -396,15 +400,17 @@ function attachDrag(card){
   card.addEventListener('pointercancel',end);
 }
 function fly(card,dir){hideCoach();store.set('swiped',true);
-  card.style.transition='transform .38s cubic-bezier(.2,.8,.25,1)';
+  card.style.transition='transform .3s cubic-bezier(.25,.7,.3,1)';
   card.style.transform=`translate(${dir*560}px,-30px) rotate(${dir*18}deg)`;
   const s=deck[pos];
-  setTimeout(()=>{history.push(pos);pos++;renderStack();openVerse(s,dir>0?'a':'b')},300);
+  setTimeout(()=>{history.push(pos);pos++;renderStack();openVerse(s,dir>0?'a':'b')},240);
 }
 function passCard(card,dir=0){hideCoach();store.set('swiped',true);
-  card.style.transition='transform .36s cubic-bezier(.2,.8,.25,1),opacity .36s';
-  card.style.transform=dir<0?'translate(-560px,-24px) rotate(-16deg)':'translateY(-640px) rotate(-4deg)';card.style.opacity=dir<0?1:0;
-  setTimeout(()=>{history.push(pos);pos++;renderStack();},280);
+  const behind=[...document.querySelectorAll('#stack .card')].slice(0,-1);
+  behind.forEach((c,i)=>{c.style.transform=`scale(${1-(behind.length-1-i)*.035}) translateY(${(behind.length-1-i)*12}px)`});
+  card.style.transition='transform .3s cubic-bezier(.25,.7,.3,1),opacity .3s';
+  card.style.transform=dir<0?'translate(-560px,-24px) rotate(-14deg)':'translateY(-640px) rotate(-4deg)';card.style.opacity=dir<0?1:0;
+  setTimeout(()=>{history.push(pos);pos++;renderStack();},240);
 }
 function choose(dir){if(deck[pos]&&deck[pos][0].startsWith('referral-')){history.push(pos);pos++;renderStack();return}
   const card=$('#stack .card:last-child')||$('#stack .card');
