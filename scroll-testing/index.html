@@ -37,7 +37,8 @@ main{flex:1;position:relative;overflow:hidden}
 .waychip{flex:1;min-height:52px;border-radius:16px;font-weight:800;font-size:15px;color:#fff;background:rgba(23,63,58,.72);border:1.5px solid rgba(255,255,255,.65);backdrop-filter:blur(6px);padding:10px 8px}
 .waychip.right{background:rgba(217,79,38,.88);border-color:rgba(255,255,255,.8)}
 .waychip small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
-.tapmore{margin-top:10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd9c9}
+.readbtn{margin-top:12px;min-height:44px;padding:10px 18px;border-radius:999px;background:rgba(246,240,228,.92);color:var(--river);font-weight:800;font-size:14.5px}
+.tapmore{margin-top:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd9c9}
 .stamp{position:absolute;top:74px;z-index:4;border:4px solid;border-radius:14px;padding:8px 14px;font-weight:900;letter-spacing:.06em;font-size:19px;text-transform:uppercase;opacity:0;pointer-events:none;max-width:62%}
 .stamp.left{left:16px;transform:rotate(-13deg);color:#fff;border-color:#fff;background:rgba(23,63,58,.35)}
 .stamp.right{right:16px;transform:rotate(13deg);color:#fff;border-color:var(--verm);background:rgba(217,79,38,.45);text-align:right}
@@ -291,30 +292,21 @@ function cardHTML(s,i,depth){
    <div class="stamp left"><small>Swipe left</small>Skip story</div>
    <div class="stamp right"><small>Swipe right</small>${esc(a[0])}</div>
    <div class="cardbody">
-     <div class="people">${esc(s[3].join(' · '))}</div>
-     <h2>${esc(s[2])}</h2>
+       <h2>${esc(s[2])}</h2>
      <p class="teaser">${esc(s[4])}</p>
      <div class="waychips"><button class="waychip left" data-way="b" aria-label="Choose ${esc(b[0])} way"><small>← Left way</small>${esc(b[0])}</button><button class="waychip right" data-way="a" aria-label="Choose ${esc(a[0])} way"><small>Right way →</small>${esc(a[0])}</button></div>
-   <div class="tapmore">Tap card for full story ↑ · Swipe left to skip</div>
+   <button class="readbtn" data-read="1">Read full story ↑</button><div class="tapmore">Swipe left to skip</div>
    </div></article>`;
 }
 function renderStack(){
   const stack=$('#stack');
-  if(pos>=deck.length){
-    stack.innerHTML=`<article class="card" style="z-index:10"><img src="${ART.forest}" alt=""><div class="scrim"></div>
-     <div class="cardbody"><div class="people">${premium?'Deck finished':'Free deck finished'}</div>
-     <h2>${premium?'Shuffle a fresh deck.':'The deck continues.'}</h2>
-     <p class="teaser">${premium?'Every story, never the same order twice.':'Every card, both ways, every verse. One payment, yours for good.'}</p>
-     <div class="tapmore" id="endTap">${premium?'Tap to reshuffle':'Tap to unlock — $9.99'}</div></div></article>`;
-    stack.querySelector('.card').onclick=()=>premium?deal(DATA,'Shuffle'):showView('premium');
-    return;
-  }
+  if(pos>=deck.length){deal(DATA,'Shuffle');toast('Fresh deck shuffled. The river continues.');return}
   let html='';
   for(let d=Math.min(2,deck.length-pos-1);d>=0;d--)html+=cardHTML(deck[pos+d],pos+d,d);
   stack.innerHTML=html;
   const s=deck[pos];
   $('#keepBtn').classList.toggle('saved',saved.has(s[0]));
-  attachDrag(stack.querySelector('.card'));
+  attachDrag(stack.querySelectorAll('.card')[stack.querySelectorAll('.card').length-1]);
 }
 function attachDrag(card){
   if(!card)return;
@@ -334,10 +326,10 @@ function attachDrag(card){
   const end=()=>{
     if(!dragging)return;dragging=false;
     card.style.transition='transform .42s cubic-bezier(.2,1.25,.35,1)';
-    const commit=card.offsetWidth*.35;
+    const commit=Math.min(90,card.offsetWidth*.28);
     if((dy<-110||velY<-.7)&&Math.abs(dy)>Math.abs(dx))passCard(card);
-    else if(dx>commit||vel>.55)fly(card,1);
-    else if(dx<-commit||vel<-.55)passCard(card,-1);
+    else if(dx>commit||vel>.4)fly(card,1);
+    else if(dx<-commit||vel<-.4)passCard(card,-1);
     else{card.style.transform='';card.style.opacity=1;right.style.opacity=0;left.style.opacity=0;
       if(!moved)openStory(deck[pos]);}
     dx=0;dy=0;
@@ -362,10 +354,10 @@ function choose(dir){
   const top=[...document.querySelectorAll('#stack .card')].pop();
   if(top)fly(top,dir);
 }
-$('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(!chip)return;e.stopPropagation();choose(chip.dataset.way==='a'?1:-1)});
-$('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip'))e.stopPropagation()},true);
+$('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(chip){e.stopPropagation();choose(chip.dataset.way==='a'?1:-1);return}if(e.target.closest('.readbtn')){e.stopPropagation();openStory(deck[pos])}});
+$('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip,.readbtn'))e.stopPropagation()},true);
 $('#rightBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top,-1)};
-$('#leftBtn').onclick=()=>{if(!history.length)return toast('No previous card yet.');pos=history.pop();renderStack();toast('Previous card.')};
+$('#leftBtn').onclick=()=>{if(history.length){pos=history.pop()}else{pos=deck.length-1}renderStack();toast('Previous card.')};
 $('#passBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top)};
 $('#rewindBtn').onclick=()=>{
   if(pos===0)return toast('Already at the first card.');
