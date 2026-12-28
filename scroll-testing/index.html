@@ -289,7 +289,7 @@ function dailySet(){
   const day=Math.floor(Date.now()/864e5);let seed=day*2654435761>>>0;
   const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const a=[...DATA];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-  return a.slice(0,FREE);
+  return a.slice(0,FREE+(store.get('bonusCards',0)||0));
 }
 function deal(list,label){
   if(!premium&&list!==DATA){showView('premium');return}
@@ -597,6 +597,7 @@ function openSettings(){
    ${row('haptics','Haptics','Small tap when a verse matches')}
    ${row('reminder','Daily verse reminder','One gentle nudge, morning')}
    ${row('calm','Calm motion','Crossfades instead of movement')}
+   <div class="toggleRow"><span>Refer a friend<small>Friend signs up, you get 15 extra cards in your daily deck.</small></span><button class="readbtn" id="referBtn" style="margin:0">Invite</button></div>
    <button class="ghost" id="replayOb">Replay welcome</button>
    <button class="ghost" id="settingsPremium">Premium — $9.99 once</button>
    ${premium?'<button class="ghost" id="testPremium">Testing: turn premium off</button>':''}
@@ -605,6 +606,13 @@ function openSettings(){
     settings[b.dataset.set]=!settings[b.dataset.set];b.classList.toggle('on',settings[b.dataset.set]);applySettings();
     if(b.dataset.set==='reminder')toast(settings.reminder?'Reminder on. One verse, mornings.':'Reminder off.');
   });
+  $('#referBtn').onclick=async()=>{
+    let code=store.get('refCode',null);
+    if(!code){code='RIVER-'+Math.random().toString(36).slice(2,7).toUpperCase();store.set('refCode',code)}
+    const msg='Scroll the Mahabharata — one swipe, one verse. Join with my invite '+code+' and we both get extra cards: https://gandipraneeth.github.io/scroll-testing/?ref='+code;
+    if(navigator.share){try{await navigator.share({title:'Scroll the Mahabharata',text:msg})}catch(e){}}
+    else if(navigator.clipboard){await navigator.clipboard.writeText(msg);toast('Invite copied. Send it to a friend.')}
+  };
   $('#replayOb').onclick=()=>{closeSheet();obStep=0;renderOb();$('#onboard').classList.add('on')};
   $('#settingsPremium').onclick=()=>{closeSheet();showView('premium')};
   const tp=$('#testPremium');if(tp)tp.onclick=()=>{premium=false;store.set('premium',false);renderPremium();deal(DATA,'Shuffle');closeSheet();showView('deck')};
