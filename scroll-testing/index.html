@@ -200,7 +200,7 @@ body.reducemotion *,body.reducemotion *::before,body.reducemotion *::after{anima
       <div class="act way"><button id="rightBtn" aria-label="Next card">→</button><small>Next</small></div>
       <div class="act"><button id="shuffleBtn" aria-label="Shuffle">⚡</button><small>Shuffle</small></div>
     </div>
-    <div id="swipeHint">Tap a way on the card for its verse. Swipe <b>left</b> or tap <b>Next</b> to skip this story — no verse. <b>Previous</b> goes back one card.<br><button id="passBtn" style="margin-top:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--river);font-weight:700;background:var(--card)">Pass this card ↑</button></div>
+    <div style="height:92px"></div>
     <div id="coach" role="status"><b>Your first card</b><p>Swipe left to skip a story you don't want. Swipe right to take the right way. Or tap either way button below. Nothing is wrong here.</p><div class="arrows">← →</div></div>
    </div>
   </section>
@@ -398,7 +398,6 @@ $('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip')
 $('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip,.readbtn'))e.stopPropagation()},true);
 $('#rightBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top,-1)};
 $('#leftBtn').onclick=()=>{if(history.length){pos=history.pop();renderStack();toast('Previous card.')}else{deal(DATA,'Shuffle')}};
-$('#passBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top)};
 $('#rewindBtn').onclick=()=>{
   if(pos===0)return toast('Already at the first card.');
   history=[];pos=0;renderStack();toast('Back to the first card.');
