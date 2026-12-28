@@ -318,7 +318,17 @@ function cardHTML(s,i,depth){
 }
 function renderStack(){
   const stack=$('#stack');
-  if(pos>=deck.length){deal(DATA,'Shuffle');;return}
+  if(pos>=deck.length){
+    if(premium){deal(DATA,'Shuffle');return}
+    stack.innerHTML=`<article class="card" style="z-index:10"><img src="${ART.forest}" alt=""><div class="scrim"></div>
+     <div class="cardbody"><h2>Today's deck is complete.</h2>
+     <p class="teaser">The river returns tomorrow with a fresh deck. Or open the whole river now — every feeling, every person, every verse.</p>
+     <button class="readbtn" id="gateBtn" style="background:var(--verm);color:#fff;width:100%;min-height:56px;font-size:16px">Open the whole river — break the gate · $9.99 once</button>
+     <button class="readbtn" id="againBtn" style="width:100%">Shuffle today's deck again</button></div></article>`;
+    $('#gateBtn').onclick=()=>showView('premium');
+    $('#againBtn').onclick=()=>deal(DATA,'Shuffle');
+    return;
+  }
   let html='';
   for(let d=Math.min(2,deck.length-pos-1);d>=0;d--)html+=cardHTML(deck[pos+d],pos+d,d);
   stack.innerHTML=html;
