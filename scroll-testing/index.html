@@ -28,6 +28,7 @@ main{flex:1;position:relative;overflow:hidden}
 .segs{position:absolute;top:14px;left:16px;right:16px;display:flex;gap:6px;z-index:3}
 .segs i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.45)}
 .segs i.on{background:#fff}
+.refbadge{position:absolute;top:30px;right:16px;z-index:3;background:rgba(246,240,228,.94);color:var(--river);font-weight:800;letter-spacing:.08em;font-size:11px;padding:7px 11px;border-radius:999px;text-transform:uppercase}
 .feelchip{position:absolute;top:30px;left:16px;z-index:3;background:var(--verm);color:#fff;font-weight:800;letter-spacing:.12em;font-size:11.5px;padding:7px 12px;border-radius:999px;text-transform:uppercase}
 .cardbody{position:absolute;left:20px;right:20px;bottom:20px;z-index:3;color:#fff}
 .cardbody h2{font-family:var(--serif);font-size:clamp(28px,7.6vw,35px);line-height:1.12;margin:0 0 8px;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.35)}
@@ -276,7 +277,7 @@ const $=s=>document.querySelector(s);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('stm2-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('stm2-'+k,JSON.stringify(v))}catch(e){}}};
 let saved=new Set(store.get('saved',[])), premium=store.get('premium',false);
 let settings=Object.assign({haptics:true,evening:false,large:false,reminder:false,calm:false},store.get('settings',{}));
-let deck=[],pos=0,history=[],deckLabel='Shuffle';
+let deck=[],pos=0,history=[],deckLabel='Shuffle',referralIds=new Set();
 const FREE=30;
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -295,7 +296,23 @@ function dailySet(){
 function deal(list,label){
   if(!premium&&list!==DATA){showView('premium');return}
   deckLabel=label;
-  let ordered=shuffle(premium?list:dailySet());
+  let ordered;
+  if(premium){ordered=shuffle(list);referralIds=new Set()}
+  else{
+    const set=dailySet();
+    referralIds=new Set(set.slice(FREE).map(s=>s[0]));
+    ordered=shuffle(set);
+    // at least 8 referral cards appear early, randomly placed, so the unlock is felt
+    const want=Math.min(8,referralIds.size), span=Math.min(20,ordered.length);
+    let have=ordered.slice(0,span).filter(s=>referralIds.has(s[0])).length;
+    for(let k=span;k<ordered.length&&have<want;k++){
+      if(referralIds.has(ordered[k][0])){
+        let j=Math.floor(Math.random()*span);
+        while(referralIds.has(ordered[j][0]))j=(j+1)%span;
+        [ordered[j],ordered[k]]=[ordered[k],ordered[j]];have++;
+      }
+    }
+  }
   const cur=deck[pos]&&deck[pos][0];if(ordered.length>1&&ordered[0][0]===cur){[ordered[0],ordered[1]]=[ordered[1],ordered[0]]}
   deck=ordered;
   const rl=store.get('referralLevel',0)||0, seen=store.get('referralSeen',0)||0;
@@ -318,7 +335,7 @@ function cardHTML(s,i,depth){
   return `<article class="card" data-id="${s[0]}" style="transform:scale(${1-depth*.035}) translateY(${depth*12}px);z-index:${10-depth}">
    <img src="${artFor(s)}" alt="">
    <div class="scrim"></div>
-   <div class="feelchip">${esc(s[1])}</div>
+   <div class="feelchip">${esc(s[1])}</div>${referralIds.has(s[0])?'<div class="refbadge">✦ Referral card</div>':''}
    <div class="stamp left"><small>Swipe left</small>Skip story</div>
    <div class="stamp right"><small>Swipe right</small>${esc(a[0])}</div>
    <div class="cardbody">
