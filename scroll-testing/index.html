@@ -285,12 +285,18 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setT
 function artFor(s){
   return {Love:ART.boat,Happy:ART.festival,Sad:ART.queen,Angry:ART.storm,Brave:ART.chariot,Afraid:ART.mountain,Jealous:ART.archer,Wonder:ART.forest,Peace:ART.mountain}[s[1]]||ART.archer;
 }
+function dailySet(){
+  const day=Math.floor(Date.now()/864e5);let seed=day*2654435761>>>0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const a=[...DATA];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a.slice(0,FREE);
+}
 function deal(list,label){
+  if(!premium&&list!==DATA){showView('premium');return}
   deckLabel=label;
-  const day=Math.floor(Date.now()/864e5);
-  let ordered=shuffle(list);
+  let ordered=shuffle(premium?list:dailySet());
   const cur=deck[pos]&&deck[pos][0];if(ordered.length>1&&ordered[0][0]===cur){[ordered[0],ordered[1]]=[ordered[1],ordered[0]]}
-  deck=premium?ordered:ordered.slice(0,FREE);
+  deck=ordered;
   pos=0;history=[];
   $('#filterPill').textContent=label;
   renderStack();
@@ -583,6 +589,7 @@ function openSettings(){
    ${row('calm','Calm motion','Crossfades instead of movement')}
    <button class="ghost" id="replayOb">Replay welcome</button>
    <button class="ghost" id="settingsPremium">Premium — $9.99 once</button>
+   ${premium?'<button class="ghost" id="testPremium">Testing: turn premium off</button>':''}
    <p class="note">Your kept verses and journey stay on this phone.</p>`);
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
     settings[b.dataset.set]=!settings[b.dataset.set];b.classList.toggle('on',settings[b.dataset.set]);applySettings();
@@ -590,6 +597,7 @@ function openSettings(){
   });
   $('#replayOb').onclick=()=>{closeSheet();obStep=0;renderOb();$('#onboard').classList.add('on')};
   $('#settingsPremium').onclick=()=>{closeSheet();showView('premium')};
+  const tp=$('#testPremium');if(tp)tp.onclick=()=>{premium=false;store.set('premium',false);renderPremium();deal(DATA,'Shuffle');closeSheet();showView('deck')};
 }
 $('#settingsBtn').onclick=openSettings;
 applySettings();renderJourney();
