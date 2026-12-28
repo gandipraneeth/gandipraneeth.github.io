@@ -181,12 +181,12 @@ body.reducemotion *,body.reducemotion *::before,body.reducemotion *::after{anima
     <div id="stack"></div>
     <div id="actions">
       <div class="act"><button id="rewindBtn" aria-label="Rewind">↩</button><small>Rewind</small></div>
-      <div class="act way"><button id="leftBtn" aria-label="Left way">←</button><small id="leftLabel">Left way</small></div>
+      <div class="act way"><button id="leftBtn" aria-label="Previous card">←</button><small>Previous</small></div>
       <div class="act keep"><button id="keepBtn" aria-label="Keep">★</button><small>Keep</small></div>
-      <div class="act way"><button id="rightBtn" aria-label="Right way">→</button><small id="rightLabel">Right way</small></div>
+      <div class="act way"><button id="rightBtn" aria-label="Next card">→</button><small>Next</small></div>
       <div class="act"><button id="shuffleBtn" aria-label="Shuffle">⚡</button><small>Shuffle</small></div>
     </div>
-    <div id="swipeHint">Swipe <b>left</b> to skip this story — no verse. Swipe <b>right</b> for the right way's verse. Or tap a way on the card itself. Tap card centre for the full story.<br><button id="passBtn" style="margin-top:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--river);font-weight:700;background:var(--card)">Pass this card ↑</button></div>
+    <div id="swipeHint">Tap a way on the card for its verse. Swipe <b>left</b> or tap <b>Next</b> to skip this story — no verse. <b>Previous</b> goes back one card.<br><button id="passBtn" style="margin-top:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--river);font-weight:700;background:var(--card)">Pass this card ↑</button></div>
     <div id="coach" role="status"><b>Your first card</b><p>Swipe left to skip a story you don't want. Swipe right to take the right way. Or tap either way button below. Nothing is wrong here.</p><div class="arrows">← →</div></div>
    </div>
   </section>
@@ -307,15 +307,12 @@ function renderStack(){
      <p class="teaser">${premium?'Every story, never the same order twice.':'Every card, both ways, every verse. One payment, yours for good.'}</p>
      <div class="tapmore" id="endTap">${premium?'Tap to reshuffle':'Tap to unlock — $9.99'}</div></div></article>`;
     stack.querySelector('.card').onclick=()=>premium?deal(DATA,'Shuffle'):showView('premium');
-    $('#leftLabel').textContent='Left way';$('#rightLabel').textContent='Right way';
     return;
   }
   let html='';
   for(let d=Math.min(2,deck.length-pos-1);d>=0;d--)html+=cardHTML(deck[pos+d],pos+d,d);
   stack.innerHTML=html;
   const s=deck[pos];
-  $('#leftLabel').textContent=s[6][0]+"'s way";
-  $('#rightLabel').textContent=s[5][0]+"'s way";
   $('#keepBtn').classList.toggle('saved',saved.has(s[0]));
   attachDrag(stack.querySelector('.card'));
 }
@@ -367,12 +364,12 @@ function choose(dir){
 }
 $('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(!chip)return;e.stopPropagation();choose(chip.dataset.way==='a'?1:-1)});
 $('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip'))e.stopPropagation()},true);
-$('#rightBtn').onclick=()=>choose(1);
+$('#rightBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top,-1)};
+$('#leftBtn').onclick=()=>{if(!history.length)return toast('No previous card yet.');pos=history.pop();renderStack();toast('Previous card.')};
 $('#passBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top)};
-$('#leftBtn').onclick=()=>choose(-1);
 $('#rewindBtn').onclick=()=>{
-  if(!history.length)return toast('Nothing to rewind yet.');
-  pos=history.pop();renderStack();toast('Back one card.');
+  if(pos===0)return toast('Already at the first card.');
+  history=[];pos=0;renderStack();toast('Back to the first card.');
 };
 $('#shuffleBtn').onclick=()=>{deal(DATA,'Shuffle');toast('Fresh deck shuffled.')};
 $('#filterPill').onclick=()=>showView('moments');
@@ -450,7 +447,7 @@ $('#feelingTiles').addEventListener('click',e=>{
 });
 const pc={};DATA.forEach(s=>s[3].forEach(p=>pc[p]=(pc[p]||0)+1));
 $('#peopleList').innerHTML=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,14)
- .map(([p,n])=>`<button class="row" data-person="${esc(p)}"><span class="nm">${esc(p)}</span><small>${n} cards ›</small></button>`).join('');
+ .map(([p,n])=>`<button class="row" data-person="${esc(p)}"><span class="nm">${esc(p)}</span><small>›</small></button>`).join('');
 $('#peopleList').addEventListener('click',e=>{
   const r=e.target.closest('[data-person]');if(!r)return;
   deal(DATA.filter(s=>s[3].includes(r.dataset.person)),r.dataset.person);
