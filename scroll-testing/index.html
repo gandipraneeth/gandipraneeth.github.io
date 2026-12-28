@@ -357,7 +357,7 @@ function choose(dir){
 $('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(chip){e.stopPropagation();choose(chip.dataset.way==='a'?1:-1);return}if(e.target.closest('.readbtn')){e.stopPropagation();openStory(deck[pos])}});
 $('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip,.readbtn'))e.stopPropagation()},true);
 $('#rightBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top,-1)};
-$('#leftBtn').onclick=()=>{if(history.length){pos=history.pop()}else{pos=deck.length-1}renderStack();toast('Previous card.')};
+$('#leftBtn').onclick=()=>{if(history.length){pos=history.pop();renderStack();toast('Previous card.')}else{deal(DATA,'Shuffle');toast('Shuffled. A fresh card.')}};
 $('#passBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top)};
 $('#rewindBtn').onclick=()=>{
   if(pos===0)return toast('Already at the first card.');
