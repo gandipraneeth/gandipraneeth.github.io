@@ -17,9 +17,17 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 /* top bar */
 .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px;background:rgba(7,7,8,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(198,161,91,.16)}
 .iconbtn{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:999px;color:var(--gold2);font-size:19px;display:flex;align-items:center;justify-content:center}
-.brand{letter-spacing:.42em;font-weight:700;color:var(--gold2);font-size:17px}
-.brand small{display:block;letter-spacing:.14em;font-size:10px;color:var(--muted);font-weight:400}
-.topbar .spacer{flex:1}.collapsed{opacity:var(--collapsed-o,0);transform:translateY(calc((1 - var(--collapsed-o,0))*4px));pointer-events:none;font-weight:700;font-size:18px;line-height:1.1}.collapsed small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+/* One header sign, two faces: JAYA and Karna occupy the exact same
+   container/cell and crossfade. Never side by side, header never moves. */
+.brand{display:grid;align-items:center;min-width:0}
+.brand .face{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .2s ease-out,visibility 0s linear .2s}
+.brand .face.on{opacity:1;visibility:visible;transition:opacity .2s ease-out}
+.face-jaya{letter-spacing:.42em;font-weight:700;color:var(--gold2);font-size:17px;line-height:1.15;white-space:nowrap}
+.face-jaya small{display:block;letter-spacing:.14em;font-size:10px;color:var(--muted);font-weight:400}
+.face-karna{font-weight:700;font-size:18px;line-height:1.1;color:var(--ivory);white-space:nowrap}
+.face-karna small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.topbar .spacer{flex:1}
 /* sticky hero: existing 2D art, brighter, soft gold, blurs on scroll */
 .hero{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:min(430px,100%);height:min(64svh,560px);z-index:0;overflow:hidden;background:#000}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:center 10%;display:block;transform:scale(1.07);
@@ -75,8 +83,8 @@ h2.sec{font-size:24px;margin:34px 0 6px}
 <div class="phone">
   <header class="topbar">
     <button class="iconbtn" aria-label="Go back">‹</button>
-    <div class="brand">JAYA<small>The Mahabharata Universe</small></div>
-    <div class="collapsed" id="collapsed">Karna<small>Radheya · Vasusena</small></div><div class="spacer"></div>
+    <div class="brand" id="brand"><span class="face face-jaya on" id="face-jaya">JAYA<small>The Mahabharata Universe</small></span><span class="face face-karna" id="face-karna" aria-hidden="true">Karna<small>Radheya · Vasusena</small></span></div>
+    <div class="spacer"></div>
     <button class="iconbtn" aria-label="Save Karna">♡</button>
     <button class="iconbtn" aria-label="Share Karna">⤴</button>
   </header>
@@ -156,19 +164,28 @@ h2.sec{font-size:24px;margin:34px 0 6px}
 
 <script>
 "use strict";
-const root=document.documentElement, collapsed=document.getElementById("collapsed"),
+const root=document.documentElement, faceJaya=document.getElementById("face-jaya"),
+      faceKarna=document.getElementById("face-karna"),
       title=document.querySelector("h1"), topbar=document.querySelector(".topbar");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const q=new URLSearchParams(location.search);
 if(q.get("text")==="large")root.classList.add("largetext");
 let ticking=false;
-function collapsedOpacity(){
-  // Compact name fades in only as the large title leaves under the top bar.
+let headerKarna=false;
+function headerTitle(){
+  // Same sign, words change: measured from the large heading's real
+  // position vs the header (not a fixed scroll value), with a 40px
+  // hysteresis band so small up/down moves near the threshold cannot
+  // flicker. Crossfade is CSS 200ms; reduced motion removes it.
   const barBottom=topbar.getBoundingClientRect().bottom;
   const titleBottom=title.getBoundingClientRect().bottom;
-  const o=Math.min(1,Math.max(0,(barBottom+56-titleBottom)/56));
-  root.style.setProperty("--collapsed-o",o.toFixed(2));
-  collapsed.setAttribute("aria-hidden",o<0.5?"true":"false");
+  const next=headerKarna ? titleBottom<barBottom+48 : titleBottom<=barBottom+8;
+  if(next===headerKarna)return;
+  headerKarna=next;
+  faceJaya.classList.toggle("on",!next);
+  faceKarna.classList.toggle("on",next);
+  faceJaya.setAttribute("aria-hidden",next?"true":"false");
+  faceKarna.setAttribute("aria-hidden",next?"false":"true");
 }
 function apply(){
   ticking=false;
@@ -177,7 +194,7 @@ function apply(){
   if(reduced)t=t>0.5?1:0; // no gradual animation under reduced motion
   root.style.setProperty("--hero-blur",(t*7).toFixed(1)+"px");
   root.style.setProperty("--hero-dim",(t*0.12).toFixed(2));
-  collapsedOpacity();
+  headerTitle();
 }
 addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(apply);}},{passive:true});
 addEventListener("resize",apply);
@@ -188,7 +205,7 @@ if(q.has("t")||st==="mid"||st==="blurred"){
   document.querySelector(".body").style.transform="translateY(-"+(t*380)+"px)";
   root.style.setProperty("--hero-blur",(t*7).toFixed(1)+"px");
   root.style.setProperty("--hero-dim",(t*0.12).toFixed(2));
-  collapsedOpacity();
+  headerTitle();
 }
 if(q.get("scroll")==="bottom")scrollTo(0,document.body.scrollHeight);
 // Working button feedback for finger testing (no dead taps).
