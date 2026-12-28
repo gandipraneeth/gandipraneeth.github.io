@@ -292,7 +292,7 @@ function dailySet(){
   const day=Math.floor(Date.now()/864e5);let seed=day*2654435761>>>0;
   const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const a=[...DATA];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-  return a.slice(0,FREE+(store.get('bonusCards',0)||0));
+  return a.slice(0,FREE+Math.min(28,store.get('bonusCards',0)||0));
 }
 function deal(list,label,force){
   if(!premium&&list!==DATA&&!force){showView('premium');return false}
@@ -625,10 +625,17 @@ function openSettings(){
    ${row('reminder','Daily verse reminder','One gentle nudge, morning')}
    ${row('calm','Calm motion','Crossfades instead of movement')}
    <div class="toggleRow"><span>Refer a friend<small>Friend signs up, you get Lucky Seven — 7 extra cards in your daily deck.</small></span><button class="readbtn" id="referBtn" style="margin:0">Invite</button></div>
-   <button class="ghost" id="testRefer">Testing: a friend signed up</button>
    <button class="ghost" id="replayOb">Replay welcome</button>
    <button class="ghost" id="settingsPremium">Premium — $9.99 once</button>
-   ${premium?'<button class="ghost" id="testPremium">Testing: turn premium off</button>':''}
+   <div class="who" style="margin-top:22px">Testing simulation</div>
+   <div class="wayseg" id="testSeg">
+     <button data-test="free" class="${!premium&&!(store.get('referralLevel',0)||0)?'on':''}">Free</button>
+     <button data-test="ref1" class="${!premium&&(store.get('referralLevel',0)||0)===1?'on':''}">Refer 1</button>
+     <button data-test="ref2" class="${!premium&&(store.get('referralLevel',0)||0)===2?'on':''}">Refer 2</button>
+     <button data-test="ref3" class="${!premium&&(store.get('referralLevel',0)||0)===3?'on':''}">Refer 3</button>
+     <button data-test="ref4" class="${!premium&&(store.get('referralLevel',0)||0)===4?'on':''}">Refer 4</button>
+     <button data-test="premium" class="${premium?'on':''}">Premium</button>
+   </div>
    <p class="note">Your kept verses and journey stay on this phone.</p>`);
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
     settings[b.dataset.set]=!settings[b.dataset.set];b.classList.toggle('on',settings[b.dataset.set]);applySettings();
@@ -641,14 +648,18 @@ function openSettings(){
     if(navigator.share){try{await navigator.share({title:'Scroll the Mahabharata',text:msg})}catch(e){}}
     else if(navigator.clipboard){await navigator.clipboard.writeText(msg);toast('Invite copied. Send it to a friend.')}
   };
-  $('#testRefer').onclick=()=>{
-    const lvl=(store.get('referralLevel',0)||0)+1;
-    store.set('referralLevel',lvl);store.set('bonusCards',lvl*7);
-    closeSheet();showView('deck');deal(DATA,'Shuffle');
-  };
+  document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.test;
+    if(m==='premium'){premium=true;store.set('premium',true)}
+    else{
+      premium=false;store.set('premium',false);
+      const lvl=m==='free'?0:+m.slice(3);
+      store.set('referralLevel',lvl);store.set('bonusCards',lvl*7);store.set('referralSeen',Math.max(0,lvl-1));
+    }
+    renderPremium();closeSheet();showView('deck');deal(DATA,'Shuffle');
+  });
   $('#replayOb').onclick=()=>{closeSheet();obStep=0;renderOb();$('#onboard').classList.add('on')};
   $('#settingsPremium').onclick=()=>{closeSheet();showView('premium')};
-  const tp=$('#testPremium');if(tp)tp.onclick=()=>{premium=false;store.set('premium',false);renderPremium();deal(DATA,'Shuffle');closeSheet();showView('deck')};
 }
 $('#settingsBtn').onclick=openSettings;
 applySettings();renderJourney();
