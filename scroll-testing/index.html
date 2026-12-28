@@ -297,11 +297,22 @@ function deal(list,label){
   let ordered=shuffle(premium?list:dailySet());
   const cur=deck[pos]&&deck[pos][0];if(ordered.length>1&&ordered[0][0]===cur){[ordered[0],ordered[1]]=[ordered[1],ordered[0]]}
   deck=ordered;
+  const rl=store.get('referralLevel',0)||0, seen=store.get('referralSeen',0)||0;
+  if(rl>seen&&!premium){deck=[['referral-'+rl],...deck];store.set('referralSeen',rl)}
   pos=0;history=[];
   $('#filterPill').textContent=label;
   renderStack();
 }
 function cardHTML(s,i,depth){
+  if(s[0]&&s[0].startsWith('referral-')){
+    const n=s[0].split('-')[1];
+    return `<article class="card" data-id="${s[0]}" style="transform:scale(${1-depth*.035}) translateY(${depth*12}px);z-index:${10-depth}"><img src="${ART.festival}" alt=""><div class="scrim"></div>
+    <div class="feelchip">Referral ${n}</div>
+    <div class="cardbody"><h2>Referral ${n} free cards unlocked ✦</h2>
+    <p class="teaser">Your friend joined the river. 15 extra cards are now in your daily deck. Invite another friend, unlock 15 more.</p>
+    <button class="readbtn" data-refnext="1" style="background:var(--verm);color:#fff;width:100%;min-height:54px;font-size:16px">See my extra cards →</button>
+    <div class="tapmore">Swipe left to continue</div></div></article>`;
+  }
   const a=s[5],b=s[6];
   return `<article class="card" data-id="${s[0]}" style="transform:scale(${1-depth*.035}) translateY(${depth*12}px);z-index:${10-depth}">
    <img src="${artFor(s)}" alt="">
@@ -376,13 +387,13 @@ function passCard(card,dir=0){hideCoach();store.set('swiped',true);
   card.style.transform=dir<0?'translate(-560px,-24px) rotate(-16deg)':'translateY(-640px) rotate(-4deg)';card.style.opacity=dir<0?1:0;
   setTimeout(()=>{history.push(pos);pos++;renderStack();toast('Passed. The river will bring it again.')},280);
 }
-function choose(dir){
+function choose(dir){if(deck[pos]&&deck[pos][0].startsWith('referral-')){history.push(pos);pos++;renderStack();return}
   const card=$('#stack .card:last-child')||$('#stack .card');
   if(pos>=deck.length)return;
   const top=[...document.querySelectorAll('#stack .card')].pop();
   if(top)fly(top,dir);
 }
-$('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(chip){e.stopPropagation();choose(chip.dataset.way==='a'?1:-1);return}if(e.target.closest('.readbtn')){e.stopPropagation();openStory(deck[pos])}});
+$('#stack').addEventListener('click',e=>{const chip=e.target.closest('.waychip');if(chip){e.stopPropagation();choose(chip.dataset.way==='a'?1:-1);return}if(e.target.closest('[data-refnext]')){e.stopPropagation();history.push(pos);pos++;renderStack();return}if(e.target.closest('.readbtn')){e.stopPropagation();openStory(deck[pos])}});
 $('#stack').addEventListener('pointerdown',e=>{if(e.target.closest('.waychip,.readbtn'))e.stopPropagation()},true);
 $('#rightBtn').onclick=()=>{if(pos>=deck.length)return;const top=[...document.querySelectorAll('#stack .card')].pop();if(top)passCard(top,-1)};
 $('#leftBtn').onclick=()=>{if(history.length){pos=history.pop();renderStack();toast('Previous card.')}else{deal(DATA,'Shuffle')}};
@@ -598,6 +609,7 @@ function openSettings(){
    ${row('reminder','Daily verse reminder','One gentle nudge, morning')}
    ${row('calm','Calm motion','Crossfades instead of movement')}
    <div class="toggleRow"><span>Refer a friend<small>Friend signs up, you get 15 extra cards in your daily deck.</small></span><button class="readbtn" id="referBtn" style="margin:0">Invite</button></div>
+   <button class="ghost" id="testRefer">Testing: a friend signed up</button>
    <button class="ghost" id="replayOb">Replay welcome</button>
    <button class="ghost" id="settingsPremium">Premium — $9.99 once</button>
    ${premium?'<button class="ghost" id="testPremium">Testing: turn premium off</button>':''}
@@ -612,6 +624,11 @@ function openSettings(){
     const msg='Scroll the Mahabharata — one swipe, one verse. Join with my invite '+code+' and we both get extra cards: https://gandipraneeth.github.io/scroll-testing/?ref='+code;
     if(navigator.share){try{await navigator.share({title:'Scroll the Mahabharata',text:msg})}catch(e){}}
     else if(navigator.clipboard){await navigator.clipboard.writeText(msg);toast('Invite copied. Send it to a friend.')}
+  };
+  $('#testRefer').onclick=()=>{
+    const lvl=(store.get('referralLevel',0)||0)+1;
+    store.set('referralLevel',lvl);store.set('bonusCards',lvl*15);
+    closeSheet();showView('deck');deal(DATA,'Shuffle');
   };
   $('#replayOb').onclick=()=>{closeSheet();obStep=0;renderOb();$('#onboard').classList.add('on')};
   $('#settingsPremium').onclick=()=>{closeSheet();showView('premium')};
