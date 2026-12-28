@@ -459,6 +459,9 @@ let notes=store.get('notes',{});
 function openVerse(s,way,countIt=true){
   if(countIt){readSet.add(s[0]);wayCount++;daySet.add(new Date().toDateString());
   store.set('read',[...readSet]);store.set('ways',wayCount);store.set('days',[...daySet]);
+  const ap=store.get('activePath',null);
+  if(ap){const ps=store.get('paths',{});const p=ps[ap]||{done:[]};const today=new Date().toDateString();
+    if(p.done.length<7&&!p.done.includes(today)){p.done.push(today);ps[ap]=p;store.set('paths',ps);renderPlans()}}
   if(settings.haptics&&navigator.vibrate)navigator.vibrate(18);petals();}
   const w=way==='a'?s[5]:s[6];
   openSheet(`<div class="match">It's a verse ✦</div>
@@ -579,16 +582,26 @@ const PLANS=[['Karna','Seven mornings with the giver who never said no.',ART.arc
  ['Draupadi','Seven mornings with fire, dignity and questions.',ART.queen],
  ['Arjuna','Seven mornings with doubt, duty and the bow.',ART.chariot],
  ['Peace','Seven quiet mornings. Forest, river, breath.',ART.forest]];
-$('#planList').innerHTML=PLANS.map(([n,d,img],i)=>`<button class="plan" data-plan="${i}"><img src="${img}" alt=""><span><b>${n} · 7 days</b><small>${d}</small></span><span class="go">›</span></button>`).join('');
+function pathState(){return store.get('paths',{})}
+function renderPlans(){
+  const ps=pathState(),today=new Date().toDateString();
+  $('#planList').innerHTML=PLANS.map(([n,d,img],i)=>{
+    const p=ps[n]||{done:[]};const done=p.done.length;
+    const dots=Array.from({length:7},(_,k)=>`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:${k<done?'var(--verm)':'var(--line)'}"></i>`).join('');
+    const status=done>=7?'Path complete ✦':(p.done.includes(today)?`Day ${done} done today · tomorrow Day ${done+1}`:(done?`Day ${done+1} of 7 — one verse completes today`:'Day 1 of 7 — one verse completes today'));
+    return `<button class="plan" data-plan="${i}"><img src="${img}" alt=""><span><b>${n} · 7 days</b><small>${d}</small><small style="display:block;margin-top:5px">${dots}</small><small style="display:block;margin-top:3px;font-weight:700">${status}</small></span><span class="go">›</span></button>`;
+  }).join('');
+}
+renderPlans();
 $('#planList').addEventListener('click',e=>{
   const b=e.target.closest('[data-plan]');if(!b)return;
   const name=PLANS[+b.dataset.plan][0];
   const ok=name==='Peace'?deal(DATA.filter(s=>s[1]==='Peace'),'Peace path'):deal(DATA.filter(s=>s[3].includes(name)),name+' path');
-  if(ok)showView('deck');
+  if(ok){store.set('activePath',name);showView('deck')}
 });
 $('#journeyPremium').onclick=()=>showView('premium');
 const _showView=showView;
-showView=function(name){_showView(name);if(name==='journey')renderJourney()};
+showView=function(name){_showView(name);if(name==='journey'){renderJourney();renderPlans()}};
 /* onboarding: goal -> feeling -> first deck (value before paywall) */
 let obStep=0,obFeeling=null;
 const OB=[
