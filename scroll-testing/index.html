@@ -277,7 +277,7 @@ function deal(list,label){
   deckLabel=label;
   const day=Math.floor(Date.now()/864e5);
   let ordered=shuffle(list);
-  if(label==='Shuffle'&&list.length){const daily=list[day%list.length];ordered=[daily,...ordered.filter(s=>s[0]!==daily[0])]}
+  const cur=deck[pos]&&deck[pos][0];if(ordered.length>1&&ordered[0][0]===cur){[ordered[0],ordered[1]]=[ordered[1],ordered[0]]}
   deck=premium?ordered:ordered.slice(0,FREE);
   pos=0;history=[];
   $('#filterPill').textContent=label;
