@@ -201,8 +201,8 @@
     var n = Math.min(220, Math.floor(innerWidth * innerHeight / 9000));
     for (var i = 0; i < n; i++) stars.push({
       x: Math.random() * canvas.width, y: Math.random() * canvas.height * 0.52,
-      r: Math.random() * 1.4 + 0.3, p: Math.random() * Math.PI * 2,
-      base: 0.28 + Math.random() * 0.45,
+      r: Math.random() * 1.9 + 0.5, p: Math.random() * Math.PI * 2,
+      base: 0.55 + Math.random() * 0.45,
       blink: Math.random() < 0.18,              /* only a few stars blink */
       period: 1800 + Math.random() * 3400,      /* each blinker its own rhythm */
       phase: Math.random()
@@ -218,8 +218,12 @@
         /* blink on, then fully off for a while, like a real sky */
         a = cycle < 0.42 ? s.base * (0.25 + 0.75 * Math.sin(cycle / 0.42 * Math.PI)) : 0.02;
       }
+      if (a > 0.5){ /* soft halo on the brighter stars */
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,230,180,' + (a * 0.16).toFixed(3) + ')'; ctx.fill();
+      }
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(242,234,217,' + a.toFixed(3) + ')'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,248,230,' + Math.min(1, a).toFixed(3) + ')'; ctx.fill();
     }
   }
 
