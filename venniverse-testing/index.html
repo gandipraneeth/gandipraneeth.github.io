@@ -70,11 +70,16 @@
   }
   /* peek behind the cover */
   .peek{
-    position:absolute;left:0;right:0;bottom:16px;z-index:1;text-align:center;
-    font-family:Arial,Helvetica,sans-serif;font-size:clamp(9px,1.4vw,12px);
-    letter-spacing:.32em;color:rgba(242,234,217,.88);padding:0 16px;
+    position:absolute;left:0;right:0;bottom:7dvh;z-index:1;text-align:center;
+    padding:0 16px;opacity:.15;pointer-events:none;
   }
-  .peek .dot{color:var(--amber-light)}
+  .peek .world-name{
+    display:block;font-size:clamp(24px,5.4vw,42px);line-height:1.35;color:var(--ivory);
+  }
+  .peek .world-tag{
+    display:block;font-family:Arial,Helvetica,sans-serif;font-size:10px;
+    letter-spacing:.4em;color:var(--amber-light);margin-top:2px;
+  }
   /* rope line across the middle */
   .rope{
     position:absolute;left:0;right:0;top:var(--rope-y);height:2px;z-index:4;
@@ -136,7 +141,7 @@
     font-size:clamp(15px,2.4vw,20px);font-style:italic;color:rgba(7,9,15,.8);
   }
   .foot{
-    position:absolute;left:7vw;right:7vw;bottom:52px;z-index:6;
+    position:absolute;left:7vw;right:7vw;bottom:44px;z-index:6;
     display:flex;justify-content:space-between;gap:14px;
     font-family:Arial,Helvetica,sans-serif;font-size:9px;letter-spacing:.24em;
     font-weight:700;color:rgba(7,9,15,.62);
@@ -165,7 +170,12 @@
     <p class="philosophy" id="philosophy">Less stress. Less baggage. More comfort.</p>
   </section>
 
-  <p class="peek" id="peek">THE VOID SPACE <span class="dot">✦</span> MAHABHARATA STORIES</p>
+  <div class="peek" id="peek" aria-hidden="true">
+    <span class="world-name">The Void Space</span>
+    <span class="world-tag">RELEASE · MANIFEST</span>
+    <span class="world-name" style="margin-top:18px">Mahabharata Stories</span>
+    <span class="world-tag">450 STORIES</span>
+  </div>
 
   <div class="rope" id="rope" aria-hidden="true"></div>
   <div class="light-slit" aria-hidden="true"></div>
@@ -180,14 +190,13 @@
       <span class="cloth-star">✦</span>
       <p class="soon">COMING&nbsp;SOON</p>
       <p class="cooking">Something is cooking behind this cover.</p>
+      <footer class="foot">
+        <span>BY PRANEETH GANDI</span>
+        <span>ONE UNIVERSE, MANY WORLDS</span>
+      </footer>
       <p class="hint">HOLD TO PEEK</p>
     </div>
   </div>
-
-  <footer class="foot">
-    <span>BY PRANEETH GANDI</span>
-    <span>ONE UNIVERSE, MANY WORLDS</span>
-  </footer>
 </main>
 
 <script>
@@ -247,9 +256,11 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeRope);
 
   /* hold to peek: cover corner lifts, release and it falls back */
-  function peekOn(e){ peekTarget = 1; cover.style.cursor = 'grabbing'; if (reduced) cover.style.transform = 'translateY(-17%)'; if (e) e.preventDefault(); }
-  function peekOff(){ peekTarget = 0; cover.style.cursor = 'grab'; if (reduced) cover.style.transform = ''; }
+  function peekOn(e){ peekTarget = 1; cover.style.cursor = 'grabbing'; if (reduced){ cover.style.transform = 'translateY(-34%)'; peekEl.style.opacity = '1'; } if (e) e.preventDefault(); }
+  function peekOff(){ peekTarget = 0; cover.style.cursor = 'grab'; if (reduced){ cover.style.transform = ''; peekEl.style.opacity = '.15'; } }
   cover.addEventListener('pointerdown', peekOn);
+  cover.addEventListener('touchstart', peekOn, {passive:false});
+  cover.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   addEventListener('pointerup', peekOff);
   addEventListener('pointercancel', peekOff);
   cover.addEventListener('keydown', function(e){ if (e.key === ' ' || e.key === 'Enter') peekOn(e); });
@@ -302,7 +313,7 @@
     peekAmt += (peekTarget - peekAmt) * 0.07;
     cover.style.clipPath = 'polygon(' + pts.join(',') + ')';
     cover.style.transform = 'skewX(' + sway.toFixed(2) + 'deg) translateX(' + (wind * 9).toFixed(1) + 'px)'
-      + ' translateY(' + (-peekAmt * 17).toFixed(2) + '%) rotate(' + (-peekAmt * 1.6).toFixed(2) + 'deg)';
+      + ' translateY(' + (-peekAmt * 34).toFixed(2) + '%) rotate(' + (-peekAmt * 1.6).toFixed(2) + 'deg)';
     /* rope + knots ride the same wind as the cover */
     ropeEl.style.transform = 'translateY(' + (Math.sin(t * 1.5) * 2.4 + wind * 3.2).toFixed(2) + 'px)'
       + ' rotate(' + (wind * 0.35).toFixed(3) + 'deg)';
@@ -310,8 +321,8 @@
       knotEls[k].style.transform = 'translateY('
         + (Math.sin(t * 1.5 + k * 1.9) * 3 + wind * 4).toFixed(2) + 'px)';
     }
-    peekEl.style.opacity = (0.72 + peekAmt * 0.28).toFixed(2);
-    peekEl.style.textShadow = '0 0 ' + (peekAmt * 22).toFixed(0) + 'px rgba(255,214,140,.8)';
+    peekEl.style.opacity = (0.15 + peekAmt * 0.85).toFixed(2);
+    peekEl.style.textShadow = '0 0 ' + (peekAmt * 26).toFixed(0) + 'px rgba(255,214,140,.85)';
     cloth.style.backgroundPosition = (wind * 42).toFixed(1) + 'px 0, 0 0';
     var g = Math.max(0, Math.abs(gust) - 0.35);
     gustEl.style.opacity = Math.min(0.85, g).toFixed(2);
