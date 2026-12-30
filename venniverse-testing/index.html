@@ -35,6 +35,20 @@ textarea{min-height:110px;resize:vertical}
 .small{font-family:Arial,sans-serif;color:#8b94a3;font-size:12.5px;line-height:1.65}
 footer{margin:56px 0 34px;padding-top:22px;border-top:1px solid #ffffff1c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.18em;color:#8b94a3}
 footer a{text-decoration:none;color:#8b94a3}footer a:hover{color:#E8A33D}
+.mega{font-family:Arial,Helvetica,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:.92;font-size:clamp(52px,11.5vw,132px);margin:10px 0 0;text-transform:uppercase;white-space:nowrap}
+.infostrip{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:1px solid #ffffff2a;padding-top:14px;margin-top:22px;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;color:#aeb6c2;line-height:1.7}
+.infostrip b{color:#E8A33D;font-weight:700}
+.voidspace{min-height:34vh;display:flex;align-items:center;justify-content:center;position:relative}
+.lightband{background:#F2EAD9;color:#07090F;border-radius:28px;padding:34px 28px 12px;margin-top:20px}
+.lightband h2{margin-top:0;color:#07090F}
+.lightband .world{border-bottom:1px solid #07090f22}
+.lightband .world p{color:#3c4250}
+.lightband .tag{color:#8a5a12}
+.num{font-family:Arial,sans-serif;font-weight:800;font-size:15px;letter-spacing:.1em;color:#E8A33D;margin-right:14px}
+.lightband .num{color:#b97a1e}
+.world{transition:transform .25s ease}
+.world:hover{transform:translateX(6px)}
+.giantfoot{font-family:Arial,sans-serif;font-weight:800;font-size:clamp(64px,14vw,160px);line-height:.9;letter-spacing:-.03em;color:#E8A33D;margin:70px 0 0;text-transform:uppercase}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
 .orbit{animation:spin 90s linear infinite}
@@ -47,15 +61,18 @@ footer a{text-decoration:none;color:#8b94a3}footer a:hover{color:#E8A33D}
 <nav><a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true"><path d="M155.8 64.6 A72 72 0 1 0 155.8 135.4" fill="none" stroke="#F2EAD9" stroke-width="15" stroke-linecap="round"/><circle cx="168" cy="100" r="13" fill="#E8A33D"/></svg>VENNIVERSE</a>
 <span class="navlinks"><a href="index.html#worlds">WORLDS</a><a href="suggestions/index.html">SUGGESTIONS</a><a href="privacy/index.html">PRIVACY</a><a href="support/index.html">SUPPORT</a></span></nav>
 
-<section class="hero"><div class="orbit"></div><div class="star">✦</div>
+<section style="padding:34px 0 10px;position:relative">
 <div class="kick">SMALL WORLDS FOR A CALMER MIND</div>
-<h1>Less stress.<br>Less baggage.<br>More comfort.</h1>
-<p class="phil">Small, quiet apps. Each one a world of its own.<br>Nothing loud. Nothing extra.</p>
-<a class="btn" href="#worlds">Enter the worlds</a><a class="btn2" href="suggestions/index.html">Suggestion box</a></section>
-<h2 id="worlds">The worlds</h2><a class="world" href="void/index.html"><div><b>The Void Space</b><p>Release a worry into the void. Or manifest a wish, quietly.</p></div><span class="tag">RELEASE · MANIFEST</span></a>
-<a class="world" href="mahabharata/index.html"><div><b>Mahabharata Stories</b><p>Pick a feeling. Read a story. See two ways a character walked.</p></div><span class="tag">450 STORIES</span></a>
-<a class="world" href="family-tree/index.html"><div><b>Mahabharata Family Tree</b><p>125 people, one family. Tap a person, see how everyone connects.</p></div><span class="tag">125 PEOPLE</span></a>
-<a class="world" href="breath-garden/index.html"><div><b>Breath Garden</b><p>A small garden that grows with your breath.</p></div><span class="tag">BREATHE</span></a>
+<div class="mega">Venniverse</div>
+<div class="infostrip"><span><b>INFO:</b> LESS STRESS. LESS BAGGAGE. MORE COMFORT.</span><span><b>NAV:</b> WORLDS (4) / SUGGESTIONS / SUPPORT</span><span>©2026</span></div>
+<div class="voidspace"><div class="orbit" style="position:relative;right:auto;top:auto"></div><div class="star" style="right:calc(50% - 118px);top:calc(50% - 104px)">✦</div></div>
+<p class="phil" style="text-align:center">Small, quiet apps. Each one a world of its own.<br>Nothing loud. Nothing extra.</p>
+<div style="text-align:center"><a class="btn" href="#worlds">Enter the worlds</a><a class="btn2" href="suggestions/index.html">Suggestion box</a></div></section>
+<div class="lightband">
+<h2 id="worlds">The worlds</h2><a class="world" href="void/index.html"><div><span class="num">01</span><b>The Void Space</b><p>Release a worry into the void. Or manifest a wish, quietly.</p></div><span class="tag">RELEASE · MANIFEST ↗</span></a>
+<a class="world" href="mahabharata/index.html"><div><span class="num">02</span><b>Mahabharata Stories</b><p>Pick a feeling. Read a story. See two ways a character walked.</p></div><span class="tag">450 STORIES ↗</span></a>
+<a class="world" href="family-tree/index.html"><div><span class="num">03</span><b>Mahabharata Family Tree</b><p>125 people, one family. Tap a person, see how everyone connects.</p></div><span class="tag">125 PEOPLE ↗</span></a>
+<a class="world" href="breath-garden/index.html"><div><span class="num">04</span><b>Breath Garden</b><p>A small garden that grows with your breath.</p></div><span class="tag">BREATHE ↗</span></a></div>
 <div class="panel"><div class="kick">ONE UNIVERSE</div>
 <h3>Built slowly, kept honest.</h3>
 <p class="body">Every Venniverse world does one thing, quietly and well. No ads shouting at you. No accounts you don't need. Your words stay yours. When something is not ready, we say so plainly.</p></div>
@@ -67,6 +84,7 @@ footer a{text-decoration:none;color:#8b94a3}footer a:hover{color:#E8A33D}
 <h3>Tell us what to build next.</h3>
 <p class="body">A small world you wish existed? One calm idea, in your words. The best next worlds start as one person's quiet itch.</p>
 <a class="btn2" href="suggestions/index.html?type=idea">Share a new idea</a></div>
+<div class="giantfoot">Calmer.</div>
 
 <footer><span>BY PRANEETH GANDI</span><span>ONE UNIVERSE, MANY WORLDS</span><span><a href="privacy/index.html">PRIVACY</a> · <a href="support/index.html">SUPPORT</a> · <a href="suggestions/index.html">SUGGESTIONS</a></span></footer>
 </div><script>
