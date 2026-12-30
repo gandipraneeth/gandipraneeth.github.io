@@ -53,7 +53,7 @@ footer a{text-decoration:none;color:#8b94a3}footer a:hover{color:#E8A33D}
 <div class="panel"><div class="kick">OPENING SOON</div>
 <h3>The box is being built properly.</h3>
 <p class="body">We are building the secure backend first — anonymous, partitioned per app, read only by Praneeth himself. Until it passes every safety test, nothing can be sent from this page and no fake numbers are given. The form below shows exactly how it will work.</p>
-<label>WHICH WORLD?</label><select disabled><option>The Void Space</option><option>Mahabharata Stories</option><option>Family Tree</option><option>Breath Garden</option><option>Venniverse website</option><option>New idea</option></select>
+<label>WHICH WORLD?</label><select id="whichWorld" disabled><option>The Void Space</option><option>Mahabharata Stories</option><option>Family Tree</option><option>Breath Garden</option><option>Venniverse website</option><option>New idea</option></select>
 <label>YOUR SUGGESTION</label><textarea maxlength="1000" disabled placeholder="What happened? What should change?"></textarea>
 <button class="send" disabled style="opacity:.55;cursor:not-allowed">Opens soon</button>
 <p class="small">Only what you type here will be sent, and only when you press Submit. Your worry or wish words are never sent, ever.</p>
@@ -65,6 +65,7 @@ footer a{text-decoration:none;color:#8b94a3}footer a:hover{color:#E8A33D}
 <script>
 function onlyNumbers(id,max){var el=document.getElementById(id);if(!el)return;el.addEventListener('input',function(){el.value=el.value.replace(/[^0-9]/g,'').slice(0,max||20);});}
 onlyNumbers('sugNum',20);
+if(new URLSearchParams(location.search).get('type')==='idea'){var w=document.getElementById('whichWorld');if(w)w.selectedIndex=5;}
 var sp=document.getElementById('sugPass');if(sp){sp.addEventListener('input',function(){sp.value=sp.value.replace(/[^A-Za-z0-9]/g,'');});}
 </script>
 
