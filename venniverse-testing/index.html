@@ -59,7 +59,7 @@ footer{margin:56px 0 34px;padding-top:22px;border-top:1px solid #ffffff1c;displa
 <hr style="border:0;border-top:1px solid #232a3a;margin:26px 0">
 <div class="kick">ALREADY SENT ONE?</div><h2 style="margin-top:10px;font-size:24px">Check your reply</h2>
 <label>SUGGESTION NUMBER (NUMBERS ONLY)</label><input id="sugNum" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Numbers only">
-<label>PASSCODE (4 NUMBERS)</label><input id="sugPass" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 numbers">
+<label>PASSCODE (LETTERS AND NUMBERS)</label><input id="sugPass" autocomplete="off" autocapitalize="none" placeholder="Letters and numbers">
 <button class="send" onclick="this.textContent='Preview only — thread opens here when live'">Open my thread</button>
 <p class="small">Preview note: design is real, backend is not live yet. No fake IDs. Sending + reply thread connect before publish.</p></div>
 
@@ -67,5 +67,5 @@ footer{margin:56px 0 34px;padding-top:22px;border-top:1px solid #ffffff1c;displa
 </div>
 <script>
 function onlyNumbers(id,max){var el=document.getElementById(id);if(!el)return;el.addEventListener('input',function(){el.value=el.value.replace(/[^0-9]/g,'').slice(0,max||20);});}
-onlyNumbers('sugNum',20);onlyNumbers('sugPass',4);
+onlyNumbers('sugNum',20);var sp=document.getElementById('sugPass');if(sp){sp.addEventListener('input',function(){sp.value=sp.value.replace(/[^A-Za-z0-9]/g,'');});}
 </script>
