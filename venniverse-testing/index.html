@@ -58,10 +58,14 @@ footer{margin:56px 0 34px;padding-top:22px;border-top:1px solid #ffffff1c;displa
 <p class="small">Only what you type here is sent, and only when you press Submit. Your worry or wish words are never sent, ever.</p>
 <hr style="border:0;border-top:1px solid #232a3a;margin:26px 0">
 <div class="kick">ALREADY SENT ONE?</div><h2 style="margin-top:10px;font-size:24px">Check your reply</h2>
-<label>SUGGESTION NUMBER</label><input placeholder="Your suggestion number">
-<label>PASSCODE</label><input placeholder="Your passcode">
+<label>SUGGESTION NUMBER (NUMBERS ONLY)</label><input id="sugNum" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Numbers only">
+<label>PASSCODE (4 NUMBERS)</label><input id="sugPass" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 numbers">
 <button class="send" onclick="this.textContent='Preview only — thread opens here when live'">Open my thread</button>
 <p class="small">Preview note: design is real, backend is not live yet. No fake IDs. Sending + reply thread connect before publish.</p></div>
 
 <footer><span>BY PRANEETH GANDI</span><span>ONE UNIVERSE, MANY WORLDS</span><span>PRIVACY · SUPPORT</span></footer>
 </div>
+<script>
+function onlyNumbers(id,max){var el=document.getElementById(id);if(!el)return;el.addEventListener('input',function(){el.value=el.value.replace(/[^0-9]/g,'').slice(0,max||20);});}
+onlyNumbers('sugNum',20);onlyNumbers('sugPass',4);
+</script>
